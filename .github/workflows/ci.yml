@@ -1,28 +1,25 @@
-
 name: CI BeeStore
 
 on:
   push:
-    branches: ["main", "tp*"] # main et toutes les branches de TP
-
+    branches: [ "master", "tp*" ]
   pull_request:
-    branches: ["main"]
+    branches: [ "master" ]
 
 jobs:
   build-test:
     name: Build, tests et SonarCloud
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Historique complet : utile à SonarCloud
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-          cache: maven # Dépendances Maven en cache
+          cache: maven
 
       - name: Build, tests et analyse
         env:
@@ -30,8 +27,8 @@ jobs:
         run: >
           mvn -B clean verify sonar:sonar
           -Dsonar.host.url=https://sonarcloud.io
-          -Dsonar.organization=VOTRE-ORGANISATION
-          -Dsonar.projectKey=VOTRE-ORGANISATION_beestore
+          -Dsonar.organization=sarra-haddad
+          -Dsonar.projectKey=sarra-haddad_demo-devops
 
       - uses: actions/upload-artifact@v4
         with:
@@ -40,10 +37,9 @@ jobs:
 
   docker:
     name: Image Docker
-    needs: build-test # Seulement si build-test est vert
-    if: github.ref == 'refs/heads/main' # Seulement depuis main
+    needs: build-test
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 

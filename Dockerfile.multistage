@@ -1,0 +1,53 @@
+
+# ==========================================
+# Étape 1 : Build (compilation avec Maven)
+# ==========================================
+FROM maven:3.9-eclipse-temurin-17-alpine AS builder
+
+WORKDIR /build
+
+# Copier le pom.xml pour optimiser le cache Docker
+COPY pom.xml .
+
+# Télécharger les dépendances Maven
+RUN mvn dependency:go-offline -B
+
+# Copier le code source
+COPY src ./src
+
+# Compiler et générer le JAR sans exécuter les tests
+RUN mvn clean package -DskipTests
+
+
+# ==========================================
+# Étape 2 : Runtime (exécution de l'application)
+# ==========================================
+FROM eclipse-temurin:17-jre-alpine
+
+# Créer un utilisateur non-root
+RUN addgroup -S beestore \
+    && adduser -S beestore -G beestore
+
+WORKDIR /app
+
+# Copier le JAR généré à l'étape précédente
+COPY --from=builder /build/target/beestore-1.0.0.jar app.jar
+
+# Attribuer les permissions à l'utilisateur
+RUN chown beestore:beestore app.jar
+
+# Exécuter l'application sans privilèges root
+USER beestore
+
+# Exposer le port de l'application
+EXPOSE 8080
+
+# Vérifier la santé de l'application
+HEALTHCHECK --interval=30s \
+    --timeout=3s \
+    --start-period=20s \
+    --retries=3 \
+    CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
+
+# Commande de démarrage
+ENTRYPOINT ["java", "-jar", "app.jar"]

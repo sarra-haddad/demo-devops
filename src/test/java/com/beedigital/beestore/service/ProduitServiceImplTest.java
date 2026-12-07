@@ -48,7 +48,7 @@ class ProduitServiceImplTest {
 
         // THEN
         assertThat(resultat.getId()).isEqualTo(1L);
-        assertThat(resultat.getNom()).isEqualTo("Laptop");
+        assertThat(resultat.getNom()).isEqualTo("Laptop Pro");
         verify(produitRepository, times(1)).save(any(Produit.class));
     }
 
